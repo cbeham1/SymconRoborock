@@ -30,7 +30,7 @@ needed: log in with your Roborock account, pick the robot in the configurator, d
 ## Features
 
 * Login with e-mail + password **or** with a one-time code sent by e-mail (two-step verification supported)
-* Automatic new login with the stored password when Roborock ends the session (at most every 30 minutes; also when MQTT rejects the login)
+* Automatic new login with the stored password when Roborock ends the session (at most every 5 minutes; also when MQTT rejects the login)
 * Configurator lists all devices of the account (model, online state, device ID) and creates the instances
 * Per robot:
   * state (starting, cleaning, room cleaning, returning, charging, washing the mop, error, …) and a plain-text status
@@ -266,6 +266,7 @@ Use the **debug output** of the account and vacuum instances: every HTTPS path, 
 
 | Version | Date | Changes |
 |---------|------|---------|
+| 1.22 | 04.12.2026 | Fewer cloud connections: while cleaning the map is fetched in the same session as the status; automatic new login after a rejected MQTT login after 5 instead of 30 minutes |
 | 1.6 | 17.11.2026 | Passes as selection buttons (profile without value range) |
 | 1.5 | 17.11.2026 | Passes profile with associations 1x/2x/3x |
 | 1.4 | 17.11.2026 | Voice volume (variable, `RRV_SetVolume`) |

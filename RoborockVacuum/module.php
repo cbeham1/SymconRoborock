@@ -319,6 +319,12 @@ class RoborockCloudVacuum extends IPSModule
             $summaryIndex = count($calls);
             $calls[] = ['method' => 'get_clean_summary', 'params' => []];
         }
+        // Robot was active at the last update: fetch the map in the same cloud session (one connection instead of two)
+        $mapIndex = -1;
+        if ($this->ReadPropertyBoolean('ShowMap') && $this->ReadAttributeBoolean('MapActive')) {
+            $mapIndex = count($calls);
+            $calls[] = ['method' => 'get_map_v1', 'params' => []];
+        }
         $results = $this->Request('RPC', ['Calls' => $calls]);
         if ($summaryIndex > 0 && is_array($results)) {
             $this->ApplySummary($results[$summaryIndex]['result'] ?? null);
@@ -357,7 +363,8 @@ class RoborockCloudVacuum extends IPSModule
         if ($this->ReadPropertyBoolean('ShowMap') && $online) {
             $finished = !$active && $this->ReadAttributeBoolean('MapActive') && in_array((int) $this->GetValue('State'), [8, 22, 23, 100], true);
             if ($active || $finished || time() - $this->ReadAttributeInteger('MapTime') >= self::MAP_IDLE_INTERVAL) {
-                if ($this->UpdateMap() && $finished) {
+                $mapDone = $mapIndex > 0 ? $this->ApplyMap($results[$mapIndex] ?? null) : $this->UpdateMap();
+                if ($mapDone && $finished) {
                     $this->WriteAttributeBoolean('MapActive', false);
                 }
             }
@@ -511,20 +518,7 @@ class RoborockCloudVacuum extends IPSModule
             return false;
         }
         $results = $this->Request('RPC', ['Calls' => [['method' => 'get_map_v1', 'params' => []]]]);
-        $data = is_string($results[0]['result'] ?? null) ? base64_decode($results[0]['result'], true) : false;
-        if (!is_string($data)) {
-            $this->SendDebug('Map', (string) ($results[0]['error'] ?? 'no map'), 0);
-            return false;
-        }
-        $svg = $this->RenderMap($data);
-        if ($svg === '') {
-            return false;
-        }
-        $this->WriteAttributeInteger('MapTime', time());
-        $this->SetValue('Map', '<div style="display:flex;justify-content:center;align-items:center;height:100%"><img alt="" style="max-width:100%;max-height:100%;object-fit:contain" src="data:image/svg+xml;base64,'
-            . base64_encode($svg) . '"></div>');
-        $this->UpdateVisualizationValue(json_encode(['mapOnly' => true, 'map' => $this->MapImage(), 'image' => $this->RobotImage()]));
-        return true;
+        return $this->ApplyMap($results[0] ?? null);
     }
 
     /** Cleans the given rooms. $Segments = segment IDs separated by commas (e.g. "16,18"), $Repeat = 1..3 passes. */
@@ -611,6 +605,25 @@ class RoborockCloudVacuum extends IPSModule
         $results = $this->Request('RPC', ['Calls' => [['method' => $Method, 'params' => $params]]]);
         $this->SetTimerInterval('Update', self::REFRESH_AFTER_COMMAND * 1000);
         return json_encode($results[0] ?? ['error' => 'No response']);
+    }
+
+    /** Draws the answer of get_map_v1 (["result" => base64] or ["error" => ...]) into the variable "Map". */
+    private function ApplyMap(?array $answer): bool
+    {
+        $data = is_string($answer['result'] ?? null) ? base64_decode($answer['result'], true) : false;
+        if (!is_string($data)) {
+            $this->SendDebug('Map', (string) ($answer['error'] ?? 'no map'), 0);
+            return false;
+        }
+        $svg = $this->RenderMap($data);
+        if ($svg === '') {
+            return false;
+        }
+        $this->WriteAttributeInteger('MapTime', time());
+        $this->SetValue('Map', '<div style="display:flex;justify-content:center;align-items:center;height:100%"><img alt="" style="max-width:100%;max-height:100%;object-fit:contain" src="data:image/svg+xml;base64,'
+            . base64_encode($svg) . '"></div>');
+        $this->UpdateVisualizationValue(json_encode(['mapOnly' => true, 'map' => $this->MapImage(), 'image' => $this->RobotImage()]));
+        return true;
     }
 
     /**

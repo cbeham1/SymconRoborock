@@ -21,7 +21,8 @@ class RoborockCloudAccount extends IPSModule
     private const DEFAULT_BASE_URL = 'https://euiot.roborock.com';
     private const KEY_SALT = 'TXdfu$jyZ#TZHsg4';
     private const HOME_MAX_AGE = 3600;
-    private const AUTO_LOGIN_PAUSE = 1800;
+    // A rejected MQTT login/subscription is usually fixed by a fresh login; 5 minutes keep the login API from being hammered
+    private const AUTO_LOGIN_PAUSE = 300;
     private const RPC_TIMEOUT = 10;
     private const MAP_TIMEOUT = 12;
     private const MAX_CALLS = 10;
@@ -250,7 +251,7 @@ class RoborockCloudAccount extends IPSModule
         $this->StoreLogin($this->Api('POST', $url, $this->LoginHeaders()));
     }
 
-    /** Automatic login with the stored password after the login expired or MQTT rejected it, at most every 30 minutes. */
+    /** Automatic login with the stored password after the login expired or MQTT rejected it, at most every 5 minutes. */
     private function TryAutoLogin(): bool
     {
         if ($this->ReadPropertyString('Password') === '' || time() - $this->ReadAttributeInteger('LastAutoLogin') < self::AUTO_LOGIN_PAUSE) {
@@ -496,6 +497,8 @@ class RoborockCloudAccount extends IPSModule
                         );
                     throw new RuntimeException($e->getMessage() . ' – ' . $hint, self::ERROR_AUTH);
                 }
+                // Give the cloud a moment to accept the new credentials
+                IPS_Sleep(1000);
                 return $this->MqttSession($device, $calls);
             }
         } finally {

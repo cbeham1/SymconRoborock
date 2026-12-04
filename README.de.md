@@ -32,7 +32,7 @@ English version: [README.md](README.md)
 ## Funktionen
 
 * Anmeldung mit E-Mail und Passwort **oder** mit einem Einmal-Code per E-Mail (Zwei-Faktor-Bestätigung)
-* automatische Neuanmeldung mit dem hinterlegten Passwort, wenn Roborock die Sitzung beendet (höchstens alle 30 min; auch bei abgelehnter MQTT-Anmeldung)
+* automatische Neuanmeldung mit dem hinterlegten Passwort, wenn Roborock die Sitzung beendet (höchstens alle 5 min; auch bei abgelehnter MQTT-Anmeldung)
 * Konfigurator: alle Geräte des Kontos mit Modell, Online-Status und Geräte-ID, Instanzen per Klick anlegen
 * je Roboter:
   * Zustand und Klartext-Status (z. B. *„Lädt zwischendurch, Reinigung wird fortgesetzt“*)
@@ -316,6 +316,7 @@ die Antwort.
 
 | Version | Datum | Änderungen |
 |---------|-------|------------|
+| 1.22 | 04.12.2026 | weniger Cloud-Verbindungen: während der Reinigung kommt die Karte im selben Abruf wie der Status; nach abgelehnter MQTT-Anmeldung automatische Neuanmeldung schon nach 5 statt 30 min |
 | 1.6 | 17.11.2026 | Durchgänge als Auswahlknöpfe (Profil ohne Wertebereich) |
 | 1.5 | 17.11.2026 | Durchgänge mit Zuordnungen 1x/2x/3x |
 | 1.4 | 17.11.2026 | Lautstärke (Variable, `RRV_SetVolume`) |
