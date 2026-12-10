@@ -259,6 +259,13 @@ echo RRV_SendCommand($id, 'get_status', '[]'); // beliebige Methode, Antwort als
 
 Alle Befehle liefern `false`, wenn der Roboter ablehnt oder nicht antwortet; Details stehen im Debug und im Meldungslog.
 
+**Durchsage-Schnittstelle v1** (ab 1.23, für Durchsage-Module wie „Infodurchsagen“):
+`RRV_GetAnnouncement($id, 'morning')` liefert JSON `{"version":1,"source":…,"items":[{"topic","text","severity","reason"}]}` –
+Fehler des Roboters (severity 2 = auffällig), Verschleißteil bei 5 % oder weniger und offline (1 = Hinweis), heute
+beendete Reinigung mit Dauer und Fläche (0 = Info). Der Zeitpunkt (morning, noon, evening, now) wird nicht ausgewertet.
+
+Ab 1.23 speichert die Raumliste auch Segment und App-Namen (vorher nur eigener Name und Anzeigen, Zuordnung über die Reihenfolge).
+
 Beispiel – Meldung, wenn der Sauger einen Fehler hat (Ereignis auf Änderung von *Fehler*):
 
 ```php

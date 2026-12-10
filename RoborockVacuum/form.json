@@ -43,12 +43,20 @@
                         {
                             "caption": "Segment",
                             "name": "segment",
-                            "width": "90px"
+                            "width": "90px",
+                            "edit": {
+                                "type": "NumberSpinner",
+                                "enabled": false
+                            }
                         },
                         {
                             "caption": "Name in the app",
                             "name": "app",
-                            "width": "200px"
+                            "width": "200px",
+                            "edit": {
+                                "type": "ValidationTextBox",
+                                "enabled": false
+                            }
                         },
                         {
                             "caption": "Own name",

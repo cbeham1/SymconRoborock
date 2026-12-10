@@ -126,7 +126,13 @@ bool   RRV_SetMopMode(int $InstanceID, int $Value);
 bool   RRV_SetVolume(int $InstanceID, int $Value);                  // 0..100
 bool   RRV_ResetConsumable(int $InstanceID, string $Consumable);    // MainBrush, SideBrush, Filter, Sensors
 string RRV_SendCommand(int $InstanceID, string $Method, string $Params); // any RPC method, answer as JSON
+string RRV_GetAnnouncement(int $InstanceID, string $Context);       // announcement interface v1 (from 1.23)
 ```
+
+`RRV_GetAnnouncement` is meant for announcement modules (e.g. "Info Announcements") and returns JSON
+`{"version":1,"source":…,"items":[{"topic","text","severity","reason"}]}`: error of the robot (severity 2 = alert),
+consumable at 5 % or less and offline (1 = notice), cleaning finished today with duration and area (0 = info).
+`Context` (morning, noon, evening, now) is not evaluated. From 1.23 the room list also saves segment and app name.
 
 All functions return `false` (or a JSON object with `error`) if the command failed; details are in the debug output and
 in the message log. Commands from the visualization show *"Command failed"* in that case.

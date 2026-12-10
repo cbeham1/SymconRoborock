@@ -1,6 +1,9 @@
 {
     "translations": {
         "de": {
+            "%s is not reachable.": "%s ist nicht erreichbar.",
+            "%s: %s at %d %%, please replace or clean.": "%s: %s bei %d %%, bitte tauschen oder reinigen.",
+            "%s cleaned today at %s: %s, %s.": "%s hat heute um %s gereinigt: %s, %s.",
             "Device ID (DUID, filled in by the configurator)": "Geräte-ID (DUID, wird vom Konfigurator eingetragen)",
             "Update interval": "Aktualisierungsintervall",
             "Room selection (one switch per room of the map)": "Raumauswahl (ein Schalter je Raum der Karte)",

@@ -295,6 +295,48 @@ class RoborockCloudVacuum extends IPSModule
         $this->UpdateTile();
     }
 
+    /**
+     * Announcement interface v1 (for announcement modules such as "Info Announcements"):
+     * error of the robot (alert), consumables at 5 % or less and offline (notice), cleaning finished today (info).
+     * $Context (morning, noon, evening, now) is not used. Returns JSON {"version":1,"source","items":[{"topic","text","severity","reason"}]}.
+     */
+    public function GetAnnouncement(string $Context): string
+    {
+        $name = IPS_GetName($this->InstanceID);
+        $items = [];
+        $value = function (string $ident)
+        {
+            $id = @$this->GetIDForIdent($ident);
+            return $id ? GetValue($id) : null;
+        };
+        $error = (int) $value('Error');
+        if ($error > 0) {
+            $items[] = ['topic' => 'error', 'text' => $name . ': ' . $this->ErrorText($error) . '.', 'severity' => 2, 'reason' => $name];
+        }
+        if ($value('Online') === false) {
+            $items[] = ['topic' => 'offline', 'text' => sprintf($this->Translate('%s is not reachable.'), $name), 'severity' => 1, 'reason' => ''];
+        }
+        foreach (['MainBrush' => 'Main brush', 'SideBrush' => 'Side brush', 'Filter' => 'Filter', 'Sensors' => 'Sensors'] as $ident => $caption) {
+            $percent = $value($ident);
+            if ($percent !== null && (int) $percent <= 5) {
+                $items[] = ['topic' => 'maintenance', 'severity' => 1, 'reason' => '',
+                    'text'          => sprintf($this->Translate('%s: %s at %d %%, please replace or clean.'), $name, $this->Translate($caption), (int) $percent)];
+            }
+        }
+        $session = json_decode($this->ReadAttributeString('Session'), true) ?: [];
+        if (empty($session['active']) && (int) ($session['start'] ?? 0) >= strtotime('today')) {
+            $items[] = ['topic' => 'cleaning', 'severity' => 0, 'reason' => '',
+                'text'          => sprintf(
+                    $this->Translate('%s cleaned today at %s: %s, %s.'),
+                    $name,
+                    date('H:i', (int) $session['start']),
+                    GetValueFormatted($this->GetIDForIdent('CleanTime')),
+                    GetValueFormatted($this->GetIDForIdent('CleanArea'))
+                )];
+        }
+        return (string) json_encode(['version' => 1, 'source' => $name, 'items' => $items], JSON_UNESCAPED_UNICODE);
+    }
+
     /** Reads the status (and every 30th time the consumables) and updates the variables. */
     public function Update(): bool
     {
