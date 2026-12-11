@@ -332,5 +332,16 @@ die Antwort.
 | 1.1 | 17.11.2026 | Statuskachel im Kartendesign |
 | 1.0 | 17.11.2026 | erste Version: Konto, Konfigurator, Saugroboter mit Statuskachel |
 
-Lizenz: MIT ([LICENSE](LICENSE)). Roborock ist eine Marke der Beijing Roborock Technology Co., Ltd.; dieses Projekt
+Protokollwissen: [python-roborock](https://github.com/Python-roborock/python-roborock) (GPL-3.0, nur das Protokoll
+wurde neu umgesetzt). Roborock ist eine Marke der Beijing Roborock Technology Co., Ltd.; dieses Projekt
 steht in keiner Verbindung zu Roborock.
+
+## Spenden
+
+Falls dir das Modul gefällt und du dich bedanken möchtest, freue ich mich über eine kleine Spende – völlig freiwillig, ohne Anspruch auf Gegenleistung oder Support.
+
+[☕ Spenden via PayPal](https://www.paypal.com/donate/?business=cbeham%40engineeringplatform.at&currency_code=EUR)
+
+## Lizenz
+
+Kostenlos für die private, nicht kommerzielle Nutzung: [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) (Namensnennung, nicht kommerziell, Weitergabe unter gleichen Bedingungen). Gewerbliche Nutzung nur nach Absprache. Bereits veröffentlichte ältere Versionen bleiben unter der MIT-Lizenz.
