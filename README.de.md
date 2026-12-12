@@ -323,6 +323,7 @@ die Antwort.
 
 | Version | Datum | Änderungen |
 |---------|-------|------------|
+| 1.26 | 12.12.2026 | Reinigungskachel: Raumknöpfe so breit wie der Raumname (lange Namen nicht mehr abgeschnitten), Saugleistung „Aus“ als erster Knopf |
 | 1.22 | 04.12.2026 | weniger Cloud-Verbindungen: während der Reinigung kommt die Karte im selben Abruf wie der Status; nach abgelehnter MQTT-Anmeldung automatische Neuanmeldung schon nach 5 statt 30 min |
 | 1.6 | 17.11.2026 | Durchgänge als Auswahlknöpfe (Profil ohne Wertebereich) |
 | 1.5 | 17.11.2026 | Durchgänge mit Zuordnungen 1x/2x/3x |

@@ -266,6 +266,7 @@ Use the **debug output** of the account and vacuum instances: every HTTPS path, 
 
 | Version | Date | Changes |
 |---------|------|---------|
+| 1.26 | 12.12.2026 | Cleaning tile: room buttons as wide as the room name (long names no longer cut off), suction power "Off" as first button |
 | 1.22 | 04.12.2026 | Fewer cloud connections: while cleaning the map is fetched in the same session as the status; automatic new login after a rejected MQTT login after 5 instead of 30 minutes |
 | 1.6 | 17.11.2026 | Passes as selection buttons (profile without value range) |
 | 1.5 | 17.11.2026 | Passes profile with associations 1x/2x/3x |
