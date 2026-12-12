@@ -168,6 +168,7 @@
             "Map %d": "Karte %d",
             "Rotate map": "Karte drehen",
             "Next": "Danach",
+            "Empty bin": "Absaugen",
             "Hide rooms without name in the map (e.g. helper rooms after splitting a room)": "Räume ohne Namen in der Karte ausblenden (z. B. Hilfsräume nach dem Teilen eines Raums)",
             "Reset": "Zurücksetzen",
             "Sure?": "Sicher?",

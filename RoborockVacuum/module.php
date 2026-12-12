@@ -815,6 +815,10 @@ class RoborockCloudVacuum extends IPSModule
             $this->WriteAttributeBoolean('HasMop', $hasMop);
             $this->MaintainVariables();
         }
+        // Type of the dock (0 charging dock, 1/5 auto-empty dock, others multifunction station) for the tile
+        if (isset($status['dock_type']) && is_numeric($status['dock_type'])) {
+            $this->SetBuffer('DockType', (string) (int) $status['dock_type']);
+        }
 
         $this->SetValueIfChanged('Online', $online);
         $integers = ['State' => 'state', 'Battery' => 'battery', 'Error' => 'error_code', 'FanPower' => 'fan_power', 'WaterMode' => 'water_box_mode', 'MopMode' => 'mop_mode'];
@@ -1105,7 +1109,7 @@ class RoborockCloudVacuum extends IPSModule
         $updated = (int) $value('LastUpdate');
         $texts = [];
         foreach (['Start', 'All rooms', 'Pause', 'Resume', 'Stop', 'Dock', 'Locate', 'Rooms', 'Settings', 'Passes', 'No map', 'Battery', 'Charging',
-            'Last cleaning', 'Duration', 'Area', 'Statistics', 'Maintenance', 'Offline', 'Last update', 'Reset', 'Sure?', 'No connection', 'Next'] as $text) {
+            'Last cleaning', 'Duration', 'Area', 'Statistics', 'Maintenance', 'Offline', 'Last update', 'Reset', 'Sure?', 'No connection', 'Next', 'Wash mop', 'Empty bin'] as $text) {
             $texts[$text] = $this->Translate($text);
         }
         return [
@@ -1130,8 +1134,7 @@ class RoborockCloudVacuum extends IPSModule
             'repeat'    => $id('Repeat') > 0 ? (int) $this->GetValue('Repeat') : null,
             'floors'    => array_map(fn (array $map): array => [$map['flag'], $map['name']], json_decode($this->ReadAttributeString('Maps'), true) ?: []),
             'floor'     => $id('Floor') > 0 ? (int) $this->GetValue('Floor') : $this->ReadAttributeInteger('RoomsMap'),
-            'art'       => $this->ReadPropertyInteger('RobotArt') > 0 ? $this->ReadPropertyInteger('RobotArt')
-                : ($this->ReadAttributeBoolean('HasWater') && $this->ReadAttributeBoolean('HasMop') ? 1 : 3),
+            'art'       => $this->RobotArt(),
             'rooms'     => $rooms,
             'parts'     => $parts,
             'stats'     => $stats,
@@ -1140,6 +1143,26 @@ class RoborockCloudVacuum extends IPSModule
             'rotation'  => in_array($this->ReadPropertyInteger('MapRotation'), [90, 180, 270], true) ? $this->ReadPropertyInteger('MapRotation') : 0,
             't'         => $texts,
         ];
+    }
+
+    /**
+     * Kind of dock for illustration and station buttons: 1 multifunction station (wash mop + empty dust bin),
+     * 2 auto-empty dock, 3 charging dock. Property RobotArt wins, then dock_type from the status, otherwise a guess.
+     */
+    private function RobotArt(): int
+    {
+        if ($this->ReadPropertyInteger('RobotArt') > 0) {
+            return $this->ReadPropertyInteger('RobotArt');
+        }
+        $dock = $this->GetBuffer('DockType');
+        if ($dock !== '') {
+            $dock = (int) $dock;
+            if ($dock <= 0) {
+                return 3;
+            }
+            return in_array($dock, [1, 5], true) ? 2 : 1;
+        }
+        return $this->ReadAttributeBoolean('HasWater') && $this->ReadAttributeBoolean('HasMop') ? 1 : 3;
     }
 
     /** Image of the selected map variable as data URL: image in an HTML box (img src or svg), or image media object. */

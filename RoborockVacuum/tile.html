@@ -35,6 +35,8 @@ html,body{margin:0!important;height:100%;background:transparent;overflow:hidden}
 .go div{min-width:0}
 .tools{display:grid;grid-template-columns:repeat(4,1fr);gap:.45em}
 .tools{gap:.55em}
+.tools.station{grid-template-columns:repeat(auto-fit,minmax(0,1fr))}
+.station .tool{flex-direction:row;justify-content:center;padding:.55em .4em}
 .tool{--pc:var(--p2);display:flex;flex-direction:column;align-items:center;gap:.3em;padding:.7em .2em;border-radius:.7em;border:1px solid color-mix(in srgb,var(--pc) 35%,transparent);
   background:color-mix(in srgb,var(--pc) 10%,transparent);color:var(--fg);
   font-family:inherit;font-size:.82em;font-weight:600;cursor:pointer}
@@ -123,6 +125,8 @@ const ICON = {
   pauseLine: '<svg viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></svg>',
   dock: '<svg viewBox="0 0 24 24"><path d="M4 11l8-6.5 8 6.5M6.5 9.5V19h11V9.5M10 19v-5h4v5"/></svg>',
   find: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/><circle cx="12" cy="12" r="7.5"/></svg>',
+  wash: '<svg viewBox="0 0 24 24"><path d="M12 3.5c-2.6 3.3-4.5 5.8-4.5 8.2a4.5 4.5 0 0 0 9 0c0-2.4-1.9-4.9-4.5-8.2z"/><path d="M4 19.5c1.3 1 2.7 1 4 0s2.7-1 4 0 2.7 1 4 0 2.7-1 4 0"/></svg>',
+  dust: '<svg viewBox="0 0 24 24"><path d="M6.5 8h11l-1.3 12h-8.4z"/><path d="M5 8h14M9.5 8V5.5h5V8M12 11.5v5M10 14.5l2 2 2-2"/></svg>',
   robot: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M5 8.5h14"/></svg>'
 };
 
@@ -182,6 +186,12 @@ function renderCtrl() {
     + '<button class="tool" style="--pc:var(--p5)" data-ctrl="3">' + ICON.stop + T('Stop') + '</button>'
     + '<button class="tool" style="--pc:var(--p3)" data-ctrl="4">' + ICON.dock + T('Dock') + '</button>'
     + '<button class="tool" style="--pc:var(--p2)" data-ctrl="7">' + ICON.find + T('Locate') + '</button></div>';
+  // Station functions: wash mop only with multifunction station (art 1), empty dust bin also with auto-empty dock (art 2)
+  if (D.art === 1 || D.art === 2) {
+    h += '<div class="tools station">'
+      + (D.art === 1 ? '<button class="tool" style="--pc:var(--p7)" data-ctrl="9">' + ICON.wash + T('Wash mop') + '</button>' : '')
+      + '<button class="tool" style="--pc:var(--p6)" data-ctrl="8">' + ICON.dust + T('Empty bin') + '</button></div>';
+  }
   if (D.rooms.length) {
     h += '<div class="sec">' + T('Rooms') + '</div><div class="rooms">'
       + D.rooms.map((r, i) => '<button class="room' + (r.on ? ' on' : '') + (r.queued ? ' queued' : '') + '" style="--pc:' + ROOM[i % ROOM.length] + '" data-room="' + r.ident + '" title="' + esc(r.name) + (r.queued ? ' – ' + esc(T('Next')) : '') + '">' + esc(r.name) + '</button>').join('') + '</div>';
