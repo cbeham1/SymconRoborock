@@ -1071,6 +1071,13 @@ class RoborockCloudVacuum extends IPSModule
                     $list[] = [(int) $association['Value'], (string) $association['Name']];
                 }
             }
+            // "Off" first (suction power 105 lies between Max and Custom in the profile)
+            if ($ident === 'FanPower') {
+                usort($list, static function (array $a, array $b): int
+                {
+                    return ($b[0] === 105) <=> ($a[0] === 105);
+                });
+            }
             return ['label' => IPS_GetName($vid), 'value' => (int) $this->GetValue($ident), 'options' => $list];
         };
         $state = (int) $value('State');

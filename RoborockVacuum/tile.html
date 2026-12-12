@@ -40,8 +40,8 @@ html,body{margin:0!important;height:100%;background:transparent;overflow:hidden}
   font-family:inherit;font-size:.82em;font-weight:600;cursor:pointer}
 .tool svg{width:1.5em;height:1.5em;stroke:var(--pc);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .tool:hover{background:color-mix(in srgb,var(--pc) 20%,transparent)}.room:hover{background:color-mix(in srgb,var(--pc) 18%,transparent)}
-.rooms{display:grid;grid-template-columns:repeat(auto-fill,minmax(7.5em,1fr));gap:.55em}
-.room{position:relative;padding:.75em .7em .75em 2.1em;border-radius:.7em;border:1px solid color-mix(in srgb,var(--pc) 30%,transparent);
+.rooms{display:flex;flex-wrap:wrap;gap:.55em}
+.room{flex:1 1 auto;min-width:7.5em;max-width:100%;position:relative;padding:.75em .7em .75em 2.1em;border-radius:.7em;border:1px solid color-mix(in srgb,var(--pc) 30%,transparent);
   background:color-mix(in srgb,var(--pc) 8%,transparent);color:var(--fg);
   font-family:inherit;font-size:.92em;font-weight:600;text-align:left;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .room:before{content:"";position:absolute;left:.7em;top:50%;width:.95em;height:.95em;margin-top:-.48em;border-radius:.3em;border:2px solid var(--pc)}
