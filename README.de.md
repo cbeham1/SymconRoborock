@@ -64,7 +64,7 @@ Getestet: Roborock Qrevo Master (`roborock.vacuum.a117`), S7 MaxV Ultra (`roboro
 
 ## Voraussetzungen
 
-* IP-Symcon ab 7.0
+* Symcon ab 7.1
 * Roborock-App-Konto (Anmeldung mit E-Mail), Roboter darin hinzugefügt
 * Internetzugang von IP-Symcon zu `*.roborock.com` (HTTPS 443, MQTT/TLS 8883)
 
