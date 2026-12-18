@@ -21,6 +21,7 @@
             "Request failed, see debug output": "Abfrage fehlgeschlagen, siehe Debug-Ausgabe",
             "Command failed, see debug output / log": "Befehl fehlgeschlagen, siehe Debug-Ausgabe / Meldungen",
             "Command failed": "Befehl fehlgeschlagen",
+            "Suction power and water flow cannot both be off": "Saugleistung und Wassermenge kÃ¶nnen nicht beide aus sein",
             "No connection": "Keine Verbindung",
             "No response from the cloud instance": "Keine Antwort von der Cloud-Instanz",
             "Rooms could not be read": "Räume konnten nicht gelesen werden",

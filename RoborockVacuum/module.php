@@ -249,10 +249,10 @@ class RoborockCloudVacuum extends IPSModule
                 $ok = $this->{$functions[(int) $Value]}();
                 break;
             case 'FanPower':
-                $ok = $this->SetFanPower((int) $Value);
+                $ok = $this->BothOffRefused((int) $Value === 105, 'WaterMode', 200) && $this->SetFanPower((int) $Value);
                 break;
             case 'WaterMode':
-                $ok = $this->SetWaterMode((int) $Value);
+                $ok = $this->BothOffRefused((int) $Value === 200, 'FanPower', 105) && $this->SetWaterMode((int) $Value);
                 break;
             case 'MopMode':
                 $ok = $this->SetMopMode((int) $Value);
@@ -700,6 +700,19 @@ class RoborockCloudVacuum extends IPSModule
         }
     }
 
+    /**
+     * Suction power "Off" and water flow "Off" together would be a cleaning without suction and mopping: the robot
+     * (like the Roborock app) does not accept it. Returns false (with the reason) if $off would lead to that.
+     */
+    private function BothOffRefused(bool $off, string $otherIdent, int $otherOff): bool
+    {
+        if ($off && @$this->GetIDForIdent($otherIdent) && (int) $this->GetValue($otherIdent) === $otherOff) {
+            $this->SetBuffer('LastError', $this->Translate('Suction power and water flow cannot both be off'));
+            return false;
+        }
+        return true;
+    }
+
     private function SetMode(string $method, string $ident, int $value): bool
     {
         if (!$this->Command($method, [$value])) {
@@ -1109,7 +1122,7 @@ class RoborockCloudVacuum extends IPSModule
         $updated = (int) $value('LastUpdate');
         $texts = [];
         foreach (['Start', 'All rooms', 'Pause', 'Resume', 'Stop', 'Dock', 'Locate', 'Rooms', 'Settings', 'Passes', 'No map', 'Battery', 'Charging',
-            'Last cleaning', 'Duration', 'Area', 'Statistics', 'Maintenance', 'Offline', 'Last update', 'Reset', 'Sure?', 'No connection', 'Next', 'Wash mop', 'Empty bin'] as $text) {
+            'Last cleaning', 'Duration', 'Area', 'Statistics', 'Maintenance', 'Offline', 'Last update', 'Reset', 'Sure?', 'No connection', 'Next', 'Wash mop', 'Empty bin', 'Suction power and water flow cannot both be off'] as $text) {
             $texts[$text] = $this->Translate($text);
         }
         return [

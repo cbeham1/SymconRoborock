@@ -57,6 +57,7 @@ html,body{margin:0!important;height:100%;background:transparent;overflow:hidden}
 .opts button{flex:1 1 auto;min-height:2.6em;padding:.4em .9em;border-radius:.6em;border:1px solid color-mix(in srgb,var(--pc) 28%,transparent);
   background:color-mix(in srgb,var(--pc) 7%,transparent);color:var(--fg);
   font-family:inherit;font-size:.92em;font-weight:600;cursor:pointer;white-space:nowrap}
+.opts button:disabled{opacity:.35;cursor:not-allowed}
 .opts button.on{background:color-mix(in srgb,var(--pc) 70%,transparent);border-color:var(--pc);color:#15191d}
 .rc.vl .opts button.on{color:#fff}
 .opts button:hover{background:color-mix(in srgb,var(--pc) 18%,transparent)}.opts button.on:hover{background:color-mix(in srgb,var(--pc) 70%,transparent)}
@@ -143,7 +144,12 @@ const ROOM = ['var(--p2)', 'var(--p3)', 'var(--p1)', 'var(--p4)', 'var(--p5)', '
 function options(ident, opt) {
   if (!opt || !opt.options.length) return '';
   return '<div class="set" style="--pc:' + GROUP[ident] + '"><label>' + esc(opt.label) + '</label><div class="opts">'
-    + opt.options.map(o => '<button data-ident="' + ident + '" data-value="' + o[0] + '" class="' + (o[0] === opt.value ? 'on' : '') + '">' + esc(o[1]) + '</button>').join('')
+    + opt.options.map(o => {
+      // Suction "Off" and water "Off" together are not accepted by the robot
+      const off = (ident === 'FanPower' && o[0] === 105 && D.water && D.water.value === 200) || (ident === 'WaterMode' && o[0] === 200 && D.fan && D.fan.value === 105);
+      return '<button data-ident="' + ident + '" data-value="' + o[0] + '" class="' + (o[0] === opt.value ? 'on' : '') + '"'
+        + (off ? ' disabled title="' + esc(T('Suction power and water flow cannot both be off')) + '"' : '') + '>' + esc(o[1]) + '</button>';
+    }).join('')
     + '</div></div>';
 }
 
