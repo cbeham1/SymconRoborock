@@ -249,10 +249,21 @@ class RoborockCloudVacuum extends IPSModule
                 $ok = $this->{$functions[(int) $Value]}();
                 break;
             case 'FanPower':
-                $ok = $this->BothOffRefused((int) $Value === 105, 'WaterMode', 200) && $this->SetFanPower((int) $Value);
+                $ok = $this->BothOffRefused((int) $Value === 105, 'WaterMode', 200);
+                if ($ok) {
+                    // Pending value: a click on water flow while this command is still running sees the new value
+                    $this->SetBuffer('PendingFanPower', (string) (int) $Value);
+                    $ok = $this->SetFanPower((int) $Value);
+                    $this->SetBuffer('PendingFanPower', '');
+                }
                 break;
             case 'WaterMode':
-                $ok = $this->BothOffRefused((int) $Value === 200, 'FanPower', 105) && $this->SetWaterMode((int) $Value);
+                $ok = $this->BothOffRefused((int) $Value === 200, 'FanPower', 105);
+                if ($ok) {
+                    $this->SetBuffer('PendingWaterMode', (string) (int) $Value);
+                    $ok = $this->SetWaterMode((int) $Value);
+                    $this->SetBuffer('PendingWaterMode', '');
+                }
                 break;
             case 'MopMode':
                 $ok = $this->SetMopMode((int) $Value);
@@ -706,7 +717,13 @@ class RoborockCloudVacuum extends IPSModule
      */
     private function BothOffRefused(bool $off, string $otherIdent, int $otherOff): bool
     {
-        if ($off && @$this->GetIDForIdent($otherIdent) && (int) $this->GetValue($otherIdent) === $otherOff) {
+        if (!$off || !@$this->GetIDForIdent($otherIdent)) {
+            return true;
+        }
+        // A command for the other setting that is still running counts with its new value
+        $pending = $this->GetBuffer('Pending' . $otherIdent);
+        $other = $pending !== '' ? (int) $pending : (int) $this->GetValue($otherIdent);
+        if ($other === $otherOff) {
             $this->SetBuffer('LastError', $this->Translate('Suction power and water flow cannot both be off'));
             return false;
         }
