@@ -1115,7 +1115,8 @@ class RoborockCloudVacuum extends IPSModule
             return ['label' => IPS_GetName($vid), 'value' => (int) $this->GetValue($ident), 'options' => $list];
         };
         $state = (int) $value('State');
-        $queued = array_map('intval', (array) ((json_decode($this->ReadAttributeString('Session'), true) ?: [])['queue'] ?? []));
+        $session = json_decode($this->ReadAttributeString('Session'), true) ?: [];
+        $queued = array_map('intval', (array) ($session['queue'] ?? []));
         $rooms = [];
         foreach ($this->Rooms() as $room) {
             $ident = 'Room' . (int) $room['segment'];
@@ -1151,27 +1152,28 @@ class RoborockCloudVacuum extends IPSModule
             'error'     => (int) $value('Error'),
             'errorText' => $this->ErrorText((int) $value('Error')),
             // Connection problem (e.g. cloud login rejected): the values shown are old
-            'problem'   => $this->GetStatus() === self::STATUS_REQUEST_FAILED ? $this->GetBuffer('LastError') : '',
-            'cleaning'  => in_array($state, self::CLEANING_STATES, true),
-            'charging'  => $state === 8,
-            'docked'    => in_array($state, [8, 22, 23, 100], true),
-            'taskOpen'  => (bool) $value('TaskOpen'),
-            'cleanTime' => $formatted('CleanTime'),
-            'cleanArea' => $formatted('CleanArea'),
-            'fan'       => $options('FanPower'),
-            'water'     => $options('WaterMode'),
-            'mop'       => $options('MopMode'),
-            'repeat'    => $id('Repeat') > 0 ? (int) $this->GetValue('Repeat') : null,
-            'floors'    => array_map(fn (array $map): array => [$map['flag'], $map['name']], json_decode($this->ReadAttributeString('Maps'), true) ?: []),
-            'floor'     => $id('Floor') > 0 ? (int) $this->GetValue('Floor') : $this->ReadAttributeInteger('RoomsMap'),
-            'art'       => $this->RobotArt(),
-            'rooms'     => $rooms,
-            'parts'     => $parts,
-            'stats'     => $stats,
-            'updated'   => $updated <= 0 ? '–' : (date('Ymd', $updated) === date('Ymd') ? date('H:i', $updated) : date('d.m. H:i', $updated)),
-            'theme'     => $this->ReadPropertyInteger('TileTheme'),
-            'rotation'  => in_array($this->ReadPropertyInteger('MapRotation'), [90, 180, 270], true) ? $this->ReadPropertyInteger('MapRotation') : 0,
-            't'         => $texts,
+            'problem'    => $this->GetStatus() === self::STATUS_REQUEST_FAILED ? $this->GetBuffer('LastError') : '',
+            'cleaning'   => in_array($state, self::CLEANING_STATES, true),
+            'charging'   => $state === 8,
+            'docked'     => in_array($state, [8, 22, 23, 100], true),
+            'taskOpen'   => (bool) $value('TaskOpen'),
+            'cleanTime'  => $formatted('CleanTime'),
+            'cleanArea'  => $formatted('CleanArea'),
+            'cleanRooms' => $this->LastCleaningRooms($session),
+            'fan'        => $options('FanPower'),
+            'water'      => $options('WaterMode'),
+            'mop'        => $options('MopMode'),
+            'repeat'     => $id('Repeat') > 0 ? (int) $this->GetValue('Repeat') : null,
+            'floors'     => array_map(fn (array $map): array => [$map['flag'], $map['name']], json_decode($this->ReadAttributeString('Maps'), true) ?: []),
+            'floor'      => $id('Floor') > 0 ? (int) $this->GetValue('Floor') : $this->ReadAttributeInteger('RoomsMap'),
+            'art'        => $this->RobotArt(),
+            'rooms'      => $rooms,
+            'parts'      => $parts,
+            'stats'      => $stats,
+            'updated'    => $updated <= 0 ? '–' : (date('Ymd', $updated) === date('Ymd') ? date('H:i', $updated) : date('d.m. H:i', $updated)),
+            'theme'      => $this->ReadPropertyInteger('TileTheme'),
+            'rotation'   => in_array($this->ReadPropertyInteger('MapRotation'), [90, 180, 270], true) ? $this->ReadPropertyInteger('MapRotation') : 0,
+            't'          => $texts,
         ];
     }
 
@@ -1237,6 +1239,7 @@ class RoborockCloudVacuum extends IPSModule
         $image = null;
         $blocks = [];
         $width = $height = $originX = $originY = 0;
+        $this->SetBuffer('MapSegments', '[]');
         while ($offset + 8 <= strlen($raw)) {
             $type = $u16($offset);
             $headerSize = $u16($offset + 2);
@@ -1246,6 +1249,18 @@ class RoborockCloudVacuum extends IPSModule
             }
             if (in_array($type, [1, 3, 8], true)) {
                 $blocks[$type] = substr($raw, $offset + $headerSize, $dataSize);
+            }
+            // Block 11: segments of the running room cleaning (count in the header, one byte per segment)
+            if ($type === 11) {
+                $count = $headerSize >= 12 ? min($u32($offset + 8), $dataSize) : $dataSize;
+                $segments = [];
+                foreach (str_split((string) substr($raw, $offset + $headerSize, $count)) as $byte) {
+                    if ($byte !== '' && ord($byte) > 0) {
+                        $segments[] = ord($byte);
+                    }
+                }
+                $this->SetBuffer('MapSegments', json_encode($segments));
+                $this->SendDebug('Map', 'Segments being cleaned: ' . implode(',', $segments), 0);
             }
             if ($type === 2 && $headerSize >= 28) {
                 $originY = $u32($offset + 12);
@@ -1447,8 +1462,14 @@ class RoborockCloudVacuum extends IPSModule
                 $session['start'] = $now;
                 $session['recharging'] = false;
                 $session['rooms'] = $state === 18 ? implode(', ', array_column($selected, 'name')) : '';
+                $session['mode'] = $state;
+                $this->SetBuffer('MapSegments', '[]');
                 $this->Notify('Start', $this->Translate('Cleaning started') . ($session['rooms'] !== '' ? ': ' . $session['rooms'] : ''));
-            } elseif ($session['recharging']) {
+            } elseif ($state === 18 && ($mapRooms = $this->MapRoomNames()) !== '') {
+                // The map names the segments really being cleaned (also for jobs started in the app or by a schedule)
+                $session['rooms'] = $mapRooms;
+            }
+            if ($session['recharging']) {
                 $session['recharging'] = false;
                 $this->Notify('Recharge', sprintf($this->Translate('Cleaning continued (battery %d %%)'), (int) $this->GetValue('Battery')));
             }
@@ -1462,6 +1483,8 @@ class RoborockCloudVacuum extends IPSModule
             } elseif ($session['endPending'] === 0) {
                 $session['endPending'] = $now;
             } elseif ($now - $session['endPending'] >= 90) {
+                $session['lastRooms'] = $this->SessionRooms($session);
+                $session['rooms'] = $session['lastRooms'];
                 $days = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
                 $text = $this->Translate($days[(int) date('w', $session['start'])]) . ' ' . date('d.m. H:i', $session['start']) . '–' . date('H:i', $session['endPending'])
                     . ' · ' . GetValueFormatted($this->GetIDForIdent('CleanTime')) . ' · ' . GetValueFormatted($this->GetIDForIdent('CleanArea'))
@@ -1496,6 +1519,41 @@ class RoborockCloudVacuum extends IPSModule
         }
         $session['error'] = $error;
         $this->WriteAttributeString('Session', json_encode($session));
+    }
+
+    /** Rooms of a cleaning session: the room names, "All rooms" for a full cleaning, otherwise empty (e.g. zone). */
+    private function SessionRooms(array $session): string
+    {
+        $rooms = (string) ($session['rooms'] ?? '');
+        if ($rooms === '' && (int) ($session['mode'] ?? 0) === 5) {
+            $rooms = $this->Translate('All rooms');
+        }
+        return $rooms;
+    }
+
+    /** Names of the segments that the last map reports as being cleaned (block 11), empty if unknown. */
+    private function MapRoomNames(): string
+    {
+        $segments = array_map('intval', json_decode($this->GetBuffer('MapSegments'), true) ?: []);
+        if ($segments === []) {
+            return '';
+        }
+        $rooms = array_filter($this->Rooms(true), fn (array $room): bool => in_array((int) $room['segment'], $segments, true));
+        return implode(', ', array_column($rooms, 'name'));
+    }
+
+    /** Rooms for "Last cleaning" in the tile: the running session, else the last one (older versions: from the variable). */
+    private function LastCleaningRooms(array $session): string
+    {
+        if (!empty($session['active'])) {
+            return $this->SessionRooms($session);
+        }
+        if (isset($session['lastRooms'])) {
+            return (string) $session['lastRooms'];
+        }
+        $id = (int) @$this->GetIDForIdent('LastCleaning');
+        $parts = $id > 0 ? explode(' · ', (string) GetValueString($id)) : [];
+        return (string) ($parts[3] ?? '');
     }
 
     /** Notification to the selected tile visualization and/or script (parameters EVENT, TEXT, INSTANCE). */
