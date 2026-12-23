@@ -198,13 +198,16 @@ mit den Parametern `EVENT` (Start, End, Recharge, Error), `TEXT`, `TITLE` und `I
 Die Sauger-Instanz ist selbst eine Kachel der Kachel-Visualisierung (HTML-SDK, ab 1.8): die **Instanz** auf einer Seite
 verlinken und ihr eine große Kachel geben. Sie passt sich der Größe an:
 
+![Reinigungskachel (Beispieldaten)](docs/kachel-demo.png)
+
 * **Mitte:** Stockwerk-Knöpfe, wenn der Roboter mehrere Karten hat (Wechsel lädt die Karte, Räume werden neu eingelesen), Karte – optionale Eigenschaft *Karte* (HTML-Box mit Kartenbild, z. B. aus einem Kartenskript, oder ein
   Bildobjekt); in 90°-Schritten drehbar (Eigenschaft *Karte drehen*)
 * eigene Raumnamen und ausgeblendete Räume: Liste *Räume* in der Instanz
 * **links:** großer Hauptknopf (*Räume reinigen (n)* bei Raumauswahl, sonst *Alles reinigen*; während der Reinigung
   *Pause*, bei unterbrochenem Auftrag *Fortsetzen*), Knöpfe *Stopp*, *Station*, *Finden*, Raumauswahl als Kacheln,
-  Saugleistung / Wassermenge / Wischmodus als Knöpfe (gut bedienbar auf Wandtablets), Durchgänge 1×/2×/3×
-* **rechts:** Bild des Roboters (optionale Eigenschaft *Bild des Roboters*, sonst eine Illustration: Roboter mit Multifunktionsstation, Absaugstation oder Ladestation), Akku-Ring und Zustand, Fehlerbanner, letzte Reinigung (Dauer, Fläche), Statistik, Wartungsbalken mit *Zurücksetzen* (zweimal tippen zur Bestätigung),
+  Saugleistung / Wassermenge / Wischmodus als Knöpfe (gut bedienbar auf Wandtablets), Durchgänge 1×/2×/3×;
+  Saugleistung und Wassermenge können nicht beide *Aus* sein – die Kachel sperrt den Knopf, über die Variable lehnt das Modul mit Begründung ab
+* **rechts:** Bild des Roboters (optionale Eigenschaft *Bild des Roboters*, sonst eine Illustration: Roboter mit Multifunktionsstation, Absaugstation oder Ladestation), Akku-Ring und Zustand, Fehlerbanner, letzte Reinigung (Dauer, Fläche, Räume), Statistik, Wartungsbalken mit *Zurücksetzen* (zweimal tippen zur Bestätigung),
   Zeit der letzten Aktualisierung (auch als Variable *Letzte Aktualisierung*, nach jeder erfolgreichen Abfrage gesetzt)
 
 Bei schmaleren Kacheln steht die Karte oben und die beiden Spalten darunter, bei sehr kleinen Kacheln alles
@@ -323,6 +326,10 @@ die Antwort.
 
 | Version | Datum | Änderungen |
 |---------|-------|------------|
+| 1.31 | 21.12.2026 | Reinigungskachel zeigt die Räume der letzten Reinigung |
+| 1.30 | 18.12.2026 | Umlaut in der Meldung repariert, ein noch laufender Befehl zählt bei der Aus/Aus-Sperre mit |
+| 1.29 | 18.12.2026 | Saugleistung und Wassermenge können nicht beide „Aus“ sein (Kachel sperrt den Knopf, Modul nennt den Grund) |
+| 1.28 | 14.12.2026 | Mindestversion Symcon 7.1 |
 | 1.27 | 12.12.2026 | Reinigungskachel: Knöpfe „Mopp waschen“ (Multifunktionsstation) und „Absaugen“ (Station mit Absaugung) |
 | 1.26 | 12.12.2026 | Reinigungskachel: Raumknöpfe so breit wie der Raumname (lange Namen nicht mehr abgeschnitten), Saugleistung „Aus“ als erster Knopf |
 | 1.22 | 04.12.2026 | weniger Cloud-Verbindungen: während der Reinigung kommt die Karte im selben Abruf wie der Status; nach abgelehnter MQTT-Anmeldung automatische Neuanmeldung schon nach 5 statt 30 min |

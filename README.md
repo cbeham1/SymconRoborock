@@ -168,13 +168,16 @@ parameters `EVENT` (Start, End, Recharge, Error), `TEXT`, `TITLE` and `INSTANCE`
 The vacuum instance itself is a tile of the tile visualization (HTML-SDK, since 1.8): link the **instance** on a page
 and give it a large tile. It adapts to its size:
 
+![Cleaning tile (example data)](docs/kachel-demo.png)
+
 * **middle:** floor buttons if the robot has several maps (switching loads the map, rooms are read again), map – optional property *Map* (an HTML box containing an image of the map, e.g. from a map script, or an
   image object); can be rotated in 90° steps (property *Rotate map*)
 * own room names and hidden rooms: list *Rooms* in the instance
 * **left:** big main button (*Clean rooms (n)* with selected rooms, otherwise *Clean everything*; *Pause* while
   cleaning, *Resume* for an interrupted task), buttons *Stop*, *Dock*, *Locate*, room selection as tiles,
-  suction power / water flow / mop mode as buttons (easy to use on wall tablets), passes 1×/2×/3×
-* **right:** picture of the robot (optional property *Picture of the robot*, otherwise an illustration: robot with multifunction station, auto-empty dock or charging dock), battery ring and state, error banner, last cleaning (duration, area), statistics, maintenance bars with *Reset* (tap twice to confirm),
+  suction power / water flow / mop mode as buttons (easy to use on wall tablets), passes 1×/2×/3×;
+  suction power and water flow cannot both be *Off* – the tile disables the button, via the variable the module refuses with the reason
+* **right:** picture of the robot (optional property *Picture of the robot*, otherwise an illustration: robot with multifunction station, auto-empty dock or charging dock), battery ring and state, error banner, last cleaning (duration, area, rooms), statistics, maintenance bars with *Reset* (tap twice to confirm),
   time of the last update (also as variable *Last update*, written after every successful query)
 
 Narrower tiles put the map on top and the two columns below; on very small tiles everything is stacked. Commands go
@@ -266,6 +269,10 @@ Use the **debug output** of the account and vacuum instances: every HTTPS path, 
 
 | Version | Date | Changes |
 |---------|------|---------|
+| 1.31 | 21.12.2026 | Cleaning tile shows the rooms of the last cleaning |
+| 1.30 | 18.12.2026 | Umlaut in the message fixed, a command still running counts for the off/off lock |
+| 1.29 | 18.12.2026 | Suction power and water flow cannot both be "Off" (tile disables the button, module gives the reason) |
+| 1.28 | 14.12.2026 | Minimum version Symcon 7.1 |
 | 1.27 | 12.12.2026 | Cleaning tile: buttons "Wash mop" (multifunction station) and "Empty bin" (auto-empty dock) |
 | 1.26 | 12.12.2026 | Cleaning tile: room buttons as wide as the room name (long names no longer cut off), suction power "Off" as first button |
 | 1.22 | 04.12.2026 | Fewer cloud connections: while cleaning the map is fetched in the same session as the status; automatic new login after a rejected MQTT login after 5 instead of 30 minutes |
